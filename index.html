@@ -20,7 +20,19 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '1224020093618539');
-fbq('track', 'PageView');
+var pvId = 'pv.' + Date.now() + '.' + Math.random().toString(36).slice(2, 10);
+fbq('track', 'PageView', {}, {eventID: pvId});
+setTimeout(function () {
+  try {
+    var fbclid = new URLSearchParams(location.search).get('fbclid');
+    fetch('/api/capi', {
+      method: 'POST',
+      keepalive: true,
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({event_id: pvId, url: location.href, fbclid: fbclid})
+    });
+  } catch (e) {}
+}, 1500);
 </script>
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1224020093618539&ev=PageView&noscript=1"
